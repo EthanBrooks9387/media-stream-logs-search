@@ -13,11 +13,11 @@ node --experimental-strip-types src/media_stream_job.ts search "segment buffered
 node --test --experimental-strip-types test/media_stream_job.test.ts
 ```
 
-The first command prints the run ID and ingest response. The second prints matching log data. A returned entry has fields such as `level`, `message`, `service`, `environment`, `trace_id`,  and `metadata`.
+The first command prints the run ID and ingest response. The second prints matching log data. A returned entry has fields such as `level`, `message`, `service`, `environment`, `trace_id`, and `metadata`.
 
 ## What the example teaches
 
-`src/media_stream_job.ts` is the explanatory entry point. It emits `stream opened`, `segment buffered`,  and `stream completed`; every event shares the service, environment, timestamp, and run ID, while asset and playback details stay in `metadata`. This split is easier to extend when a job later adds bitrate, rendition, or delivery-region fields.
+`src/media_stream_job.ts` is the explanatory entry point. It emits `stream opened`, `segment buffered`, and `stream completed`; every event shares the service, environment, timestamp, and run ID, while asset and playback details stay in `metadata`. This split is easier to extend when a job later adds bitrate, rendition, or delivery-region fields.
 
 `src/infrai_logs.ts` is the reusable boundary for the two concepts in the task: `infrai.logs.ingest` sends `entries` with an `idempotency_key`, and `infrai.logs.search` sends `q`, `service`, `environment`, and `limit`. It is a plain REST call from any language, with each request naming its HTTP method and reading the `{ok, data, error, metadata}` envelope. A 429 response waits for `Retry-After` when supplied or uses exponential backoff; retries reuse the same write key for the run.
 
